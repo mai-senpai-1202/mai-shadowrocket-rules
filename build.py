@@ -2,7 +2,10 @@
 """Build mai_rules.conf from the upstream lazy group config.
 
 Rules: domestic direct, foreign proxy, unmatched proxy.
-No DNS settings are written; DNS comes from the subscription.
+No main DNS server is written; DNS comes from the subscription.
+Two upstream stability settings are kept on purpose: Apple/iCloud
+domains use the system DNS, and a failed direct lookup falls
+back to the proxy.
 The output contains only generic region words, no subscription,
 provider, node or account information.
 """
@@ -18,8 +21,8 @@ OUT = "mai_rules.conf"
 # Exclude subscription info entries and dedicated-line nodes from service groups.
 NODE_FILTER = r"^((?!(剩余|到期|官网|订阅|流量|重置|节点已调整|请手动更新|专线|测试)).)*$"
 # High multiplier markers (2x and above) stay out of auto-test groups.
-HIGH = r"((?<![\d.])[2-9](\.\d+)?\s*[xX倍]|(?<![\d.])[1-9]\d+(\.\d+)?\s*[xX倍])"
-AUTO_EXCLUDE = rf"({HIGH}|测试|专线|剩余|到期|官网|订阅|流量|重置)"
+HIGH = r"((?<![\d.])[2-9](\.\d+)?\s*[xX×倍](?![A-Za-z])|(?<![\d.])[1-9]\d+(\.\d+)?\s*[xX×倍](?![A-Za-z])|[xX×]\s*([2-9](\.\d+)?|[1-9]\d+(\.\d+)?)(?![\d.A-Za-z]))"
+AUTO_EXCLUDE = rf"({HIGH}|测试|专线|剩余|到期|官网|订阅|流量|重置|节点已调整|请手动更新)"
 
 REGIONS = [
     ("香港节点", r"🇭🇰|(?<![A-Za-z])HK(?![A-Za-z])|Hong|hong|香港|深港|沪港|京港|港"),
@@ -29,12 +32,12 @@ REGIONS = [
     ("韩国节点", r"🇰🇷|(?<![A-Za-z])KR(?![A-Za-z])|Korea|korea|KOR|韩国|首尔|韩|韓|春川"),
     ("美国节点", r"🇺🇸|(?<![A-Za-z])US(?![A-Za-z])|USA|America|america|United States|美国|凤凰城|洛杉矶|西雅图|芝加哥|纽约|沪美"),
 ]
-ASIA_WORDS = r"🇯🇵|(?<![A-Za-z])JP(?![A-Za-z])|Japan|japan|Tokyo|tokyo|日本|东京|大阪|🇸🇬|(?<![A-Za-z])SG(?![A-Za-z])|Sing|sing|新加坡|狮城|🇰🇷|(?<![A-Za-z])KR(?![A-Za-z])|Korea|korea|KOR|韩国|首尔"
+ASIA_WORDS = "|".join(words for name, words in REGIONS
+                       if name in ("日本节点", "新加坡节点", "韩国节点"))
 
-GROUP_ORDER = "PROXY,香港节点,台湾节点,日本节点,新加坡节点,韩国节点,美国节点,亚洲优化"
-ASIA_INDEX = 7  # position of 亚洲优化 in GROUP_ORDER
+GROUP_ORDER = "PROXY,香港节点,台湾节点,日本节点,新加坡节点,韩国节点,美国节点,亚洲优化,亚洲优先"
 
-# service -> default index into its policy list
+# services grouped by their default policy
 SERVICES_PROXY = ["AI服务", "Netflix服务", "Disney+服务", "Max服务", "TikTok服务", "PayPal服务", "Amazon服务"]
 SERVICES_ASIA = ["YouTube服务", "Spotify服务", "Telegram服务", "X服务", "Facebook服务", "谷歌"]
 SERVICES_DIRECT = ["苹果", "微软", "B站", "游戏"]
@@ -79,13 +82,18 @@ def proxy_group_section():
     for name in SERVICES_PROXY:
         lines.append(f"{name} = select,{GROUP_ORDER},全部节点,policy-select-name=PROXY")
     for name in SERVICES_ASIA:
-        lines.append(f"{name} = select,{GROUP_ORDER},全部节点,policy-select-name=亚洲优化")
+        lines.append(f"{name} = select,{GROUP_ORDER},全部节点,policy-select-name=亚洲优先")
     for name in SERVICES_DIRECT:
         lines.append(f"{name} = select,DIRECT,{GROUP_ORDER},全部节点,policy-select-name=DIRECT")
     lines.append(f"全部节点 = select,policy-regex-filter={NODE_FILTER}")
     lines.append("广告拦截 = select,REJECT,DIRECT,policy-select-name=REJECT")
+    # Fallback wrapper: Asia first, PROXY if the Asia group is
+    # empty or unreachable. Nested groups in a fallback group
+    # are not officially recommended, so this needs an on-device
+    # check after publishing.
+    lines.append("亚洲优先 = fallback,亚洲优化,PROXY,url=http://www.gstatic.com/generate_204,interval=600,timeout=5")
     lines.append(auto_group("亚洲优化", ASIA_WORDS))
-    region_exclude = r"(测试|专线|剩余|到期|官网|订阅|流量|重置)"
+    region_exclude = r"(测试|专线|剩余|到期|官网|订阅|流量|重置|节点已调整|请手动更新)"
     for name, words in REGIONS:
         lines.append(auto_group(name, words, region_exclude))
     return "\n".join(lines) + "\n\n"
@@ -102,34 +110,84 @@ def build(text):
         kept.append(line)
     text = "\n".join(kept) + "\n"
 
-    # Point config auto-update at this repository.
-    if "update-url" not in text:
-        text = text.replace("[General]\n", f"[General]\nupdate-url = {UPDATE_URL}\n", 1)
+    # Drop the upstream Google-China redirect rewrite and its MITM
+    # hostname: they only work with an installed decryption
+    # certificate, and Google already routes through its own group.
+    kept = []
+    for line in text.splitlines():
+        stripped = line.strip()
+        if stripped.startswith(("^https?://(www.)?g.cn",
+                                "^https?://(www.)?google.cn")):
+            continue
+        if stripped == "hostname = *.google.cn":
+            continue
+        kept.append(line)
+    text = "\n".join(kept) + "\n"
+
+    # Point config auto-update at this repository. Only an active
+    # update-url line counts; a mention in a comment does not.
+    lines = []
+    found = False
+    for line in text.splitlines():
+        if re.match(r"\s*update-url\s*=", line):
+            lines.append(f"update-url = {UPDATE_URL}")
+            found = True
+        else:
+            lines.append(line)
+    text = "\n".join(lines) + "\n"
+    if not found:
+        text = text.replace("[General]\n",
+                            f"[General]\nupdate-url = {UPDATE_URL}\n", 1)
 
     # Replace the whole proxy group section.
+    if "[Proxy Group]" not in text or "[Rule]" not in text:
+        raise ValueError("upstream is missing [Proxy Group] or [Rule]")
     start = text.index("[Proxy Group]")
     end = text.index("[Rule]")
+    if end < start:
+        raise ValueError("upstream [Rule] comes before [Proxy Group]")
     text = text[:start] + proxy_group_section() + text[end:]
 
     # Remap upstream rule references to our group names. Fresh names also
     # avoid the app restoring a stale per-group selection by name.
     remap = {
-        ",AI\n": ",AI服务\n", ",YOUTUBE\n": ",YouTube服务\n",
-        ",NETFLIX\n": ",Netflix服务\n", ",DISNEY+\n": ",Disney+服务\n",
-        ",MAX\n": ",Max服务\n", ",SPOTIFY\n": ",Spotify服务\n",
-        ",TELEGRAM\n": ",Telegram服务\n", ",PAYPAL\n": ",PayPal服务\n",
-        ",TWITTER\n": ",X服务\n", ",FACEBOOK\n": ",Facebook服务\n",
-        ",AMAZON\n": ",Amazon服务\n", ",TIKTOK\n": ",TikTok服务\n",
-        ",游戏平台\n": ",游戏\n", ",微软服务\n": ",微软\n",
-        ",谷歌服务\n": ",谷歌\n", ",苹果服务\n": ",苹果\n",
-        ",哔哩哔哩\n": ",B站\n",
+        "AI": "AI服务", "YOUTUBE": "YouTube服务",
+        "NETFLIX": "Netflix服务", "DISNEY+": "Disney+服务",
+        "MAX": "Max服务", "SPOTIFY": "Spotify服务",
+        "TELEGRAM": "Telegram服务", "PAYPAL": "PayPal服务",
+        "TWITTER": "X服务", "FACEBOOK": "Facebook服务",
+        "AMAZON": "Amazon服务", "TIKTOK": "TikTok服务",
+        "游戏平台": "游戏", "微软服务": "微软",
+        "谷歌服务": "谷歌", "苹果服务": "苹果",
+        "哔哩哔哩": "B站",
     }
-    for old, new in remap.items():
-        text = text.replace(old, new)
+    lines = []
+    for line in text.splitlines():
+        m = re.match(r"^(.*),([^,]+?)((?:,no-resolve)?)\s*$", line)
+        if m and m.group(2).strip() in remap and not line.strip().startswith("#"):
+            line = f"{m.group(1)},{remap[m.group(2).strip()]}{m.group(3)}"
+        lines.append(line)
+    text = "\n".join(lines) + "\n"
 
-    # Ad blocking first.
-    first_rule = text.index("\nRULE-SET,") + 1
-    text = text[:first_rule] + "\n".join(AD_RULES + DIRECT_RULES) + "\n" + text[first_rule:]
+    # Bank/payment direct first, then ad blocking, so an ad list can
+    # never intercept a bank domain.
+    lines = text.splitlines()
+    in_rule = False
+    insert_at = None
+    for i, line in enumerate(lines):
+        stripped = line.strip()
+        if stripped == "[Rule]":
+            in_rule = True
+            continue
+        if in_rule and stripped and not stripped.startswith("#"):
+            insert_at = i
+            break
+        if in_rule and stripped.startswith("["):
+            break
+    if insert_at is None:
+        raise ValueError("no rules found in [Rule] section")
+    lines[insert_at:insert_at] = DIRECT_RULES + AD_RULES
+    text = "\n".join(lines) + "\n"
 
     stamp = datetime.now(timezone(timedelta(hours=8))).strftime("%Y-%m-%d %H:%M:%S")
     text = f"# mai_rules.conf built {stamp} Asia/Shanghai\n" + text
@@ -145,17 +203,82 @@ def check(text):
         if any(stripped.startswith(k + " ") or stripped.startswith(k + "=")
                for k in DNS_KEYS):
             problems.append(f"active DNS setting: {stripped}")
-    body = "\n".join(l for l in text.splitlines()
-                     if not l.strip().startswith("#"))
-    if re.search(r"[\w.+-]+@[\w-]+\.[\w.]+", body):
+    for line in text.splitlines():
+        stripped = line.strip()
+        if stripped.startswith("#"):
+            continue
+        if "google.cn" in stripped or stripped.startswith(
+                "^https?://(www.)?g.cn"):
+            problems.append(f"google.cn rewrite/MITM kept: {stripped}")
+    if re.search(r"[\w.+-]+@[\w-]+\.[\w.]+", text):
         problems.append("email address found")
-    if re.search(r"(token|password|secret|api_key)\s*=", body, re.I):
-        problems.append("credential-like parameter found")
-    for anchor in ("[Proxy Group]", "[Rule]", "FINAL,PROXY", "广告拦截",
-                   "亚洲优化", "update-url"):
+    for m in re.finditer(r"(?:token|password|secret|api_key)\s*=([^,，\s]*)",
+                         text, re.I):
+        value = m.group(1)
+        # Upstream examples use short non-ASCII placeholders; anything
+        # that looks like a real ASCII credential fails the build.
+        if len(value) >= 4 and value.isascii():
+            problems.append("credential-like parameter found")
+            break
+    if not any(line.strip() == f"update-url = {UPDATE_URL}"
+               for line in text.splitlines()):
+        problems.append("missing active update-url for this repository")
+    for anchor in ("[Proxy Group]", "[Rule]"):
         if anchor not in text:
             problems.append(f"missing anchor: {anchor}")
-    return problems
+    # Structural checks: a bad upstream rename must fail the build
+    # instead of publishing rules that point at missing groups.
+    builtins = {"DIRECT", "PROXY", "REJECT", "REJECT-DICT", "REJECT-ARRAY",
+                "REJECT-200", "REJECT-IMG", "REJECT-TINYGIF",
+                "REJECT-VIDEO", "REJECT-DROP", "REJECT-NO-DROP"}
+    section = None
+    groups = []
+    group_refs = []
+    rule_lines = []
+    for line in text.splitlines():
+        stripped = line.strip()
+        if stripped.startswith("[") and stripped.endswith("]"):
+            section = stripped
+            continue
+        if not stripped or stripped.startswith("#"):
+            continue
+        if section == "[Proxy Group]" and "=" in stripped:
+            name, _, rest = stripped.partition("=")
+            groups.append(name.strip())
+            parts = [x.strip() for x in rest.split(",")]
+            if parts and parts[0] in ("select", "fallback"):
+                group_refs += [x for x in parts[1:]
+                               if "=" not in x]
+        elif section == "[Rule]":
+            rule_lines.append(stripped)
+    for required in ("广告拦截", "亚洲优化", "亚洲优先", "全部节点"):
+        if required not in groups:
+            problems.append(f"missing group: {required}")
+    seen = set()
+    for name in groups:
+        if name in seen:
+            problems.append(f"duplicate group: {name}")
+        seen.add(name)
+    known = seen | builtins
+    for ref in group_refs:
+        if ref not in known:
+            problems.append(f"group references missing policy: {ref}")
+    for line in rule_lines:
+        fields = [x.strip() for x in line.split(",")]
+        policy = fields[-2] if fields[-1] in ("no-resolve",
+                                              "extended-matching") \
+            else fields[-1]
+        if policy not in known:
+            problems.append(f"rule references missing policy: {line}")
+    if rule_lines:
+        if rule_lines[:len(DIRECT_RULES)] != DIRECT_RULES:
+            problems.append("bank direct rules must be the first rules")
+        start = len(DIRECT_RULES)
+        if rule_lines[start:start + len(AD_RULES)] != AD_RULES:
+            problems.append("ad rules must follow bank direct rules")
+        if not rule_lines[-1].startswith("FINAL,"):
+            problems.append("FINAL must be the last rule")
+    return list(dict.fromkeys(problems))
 
 
 def main():
