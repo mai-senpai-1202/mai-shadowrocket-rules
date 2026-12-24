@@ -31,11 +31,12 @@ REGIONS = [
     ("新加坡节点", r"🇸🇬|(?<![A-Za-z])SG(?![A-Za-z])|Sing|sing|新加坡|狮城|沪新|京新|深新|杭新|广新"),
     ("韩国节点", r"🇰🇷|(?<![A-Za-z])KR(?![A-Za-z])|Korea|korea|KOR|韩国|首尔|韩|韓|春川"),
     ("美国节点", r"🇺🇸|(?<![A-Za-z])US(?![A-Za-z])|USA|America|america|United States|美国|凤凰城|洛杉矶|西雅图|芝加哥|纽约|沪美"),
+    ("悉尼节点", r"🇦🇺|(?<![A-Za-z])AU(?![A-Za-z])|Sydney|sydney|悉尼|澳洲|澳大利亚"),
 ]
 ASIA_WORDS = "|".join(words for name, words in REGIONS
                        if name in ("日本节点", "新加坡节点", "韩国节点"))
 
-GROUP_ORDER = "PROXY,香港节点,台湾节点,日本节点,新加坡节点,韩国节点,美国节点,亚洲优先"
+GROUP_ORDER = "PROXY,香港节点,台湾节点,日本节点,新加坡节点,韩国节点,美国节点,悉尼节点,亚洲优先"
 
 # services grouped by their default policy
 SERVICES_PROXY = ["AI服务", "Netflix服务", "Disney+服务", "Max服务", "TikTok服务", "PayPal服务", "Amazon服务"]
@@ -94,7 +95,9 @@ def proxy_group_section():
     lines.append(auto_group("亚洲优先", ASIA_WORDS))
     region_exclude = r"(测试|专线|剩余|到期|官网|订阅|流量|重置|节点已调整|请手动更新)"
     for name, words in REGIONS:
-        lines.append(auto_group(name, words, region_exclude))
+        # Dedicated-line nodes are allowed in the Sydney group only.
+        exclude = region_exclude.replace("|专线", "") if name == "悉尼节点" else region_exclude
+        lines.append(auto_group(name, words, exclude))
     return "\n".join(lines) + "\n\n"
 
 

@@ -18,7 +18,7 @@ https://raw.githubusercontent.com/mai-senpai-1202/mai-shadowrocket-rules/release
 
 ## 服务分组与默认值
 
-每个服务一个分组，点开后依次是 PROXY、各地区组、亚洲优先、全部节点，可以自己改选。
+每个服务一个分组，点开后依次是 PROXY、各地区组（含悉尼节点）、亚洲优先、全部节点，可以自己改选。
 
 默认跟 PROXY 的（PROXY 指小火箭首页当前选中的节点，首页换节点它们跟着换）：
 AI服务、Netflix服务、Disney+服务、Max服务、TikTok服务、PayPal服务、Amazon服务
