@@ -35,7 +35,7 @@ REGIONS = [
 ASIA_WORDS = "|".join(words for name, words in REGIONS
                        if name in ("日本节点", "新加坡节点", "韩国节点"))
 
-GROUP_ORDER = "PROXY,香港节点,台湾节点,日本节点,新加坡节点,韩国节点,美国节点,亚洲优化,亚洲优先"
+GROUP_ORDER = "PROXY,香港节点,台湾节点,日本节点,新加坡节点,韩国节点,美国节点,亚洲优先"
 
 # services grouped by their default policy
 SERVICES_PROXY = ["AI服务", "Netflix服务", "Disney+服务", "Max服务", "TikTok服务", "PayPal服务", "Amazon服务"]
@@ -91,8 +91,7 @@ def proxy_group_section():
     # empty or unreachable. Nested groups in a fallback group
     # are not officially recommended, so this needs an on-device
     # check after publishing.
-    lines.append("亚洲优先 = fallback,亚洲优化,PROXY,url=http://www.gstatic.com/generate_204,interval=600,timeout=5")
-    lines.append(auto_group("亚洲优化", ASIA_WORDS))
+    lines.append(auto_group("亚洲优先", ASIA_WORDS))
     region_exclude = r"(测试|专线|剩余|到期|官网|订阅|流量|重置|节点已调整|请手动更新)"
     for name, words in REGIONS:
         lines.append(auto_group(name, words, region_exclude))
@@ -251,7 +250,7 @@ def check(text):
                                if "=" not in x]
         elif section == "[Rule]":
             rule_lines.append(stripped)
-    for required in ("广告拦截", "亚洲优化", "亚洲优先", "全部节点"):
+    for required in ("广告拦截", "亚洲优先", "全部节点"):
         if required not in groups:
             problems.append(f"missing group: {required}")
     seen = set()
