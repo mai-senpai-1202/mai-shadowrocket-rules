@@ -23,7 +23,7 @@ jobs:
       - name: Publish to release branch
         run: |
           mkdir -p /tmp/release
-          cp mai_rules.conf README.md /tmp/release/
+          cp mai_rules.conf README.md mai_clash.yaml CHANGELOG.md /tmp/release/
           cd /tmp/release
           git init -q -b release
           git config user.name "github-actions[bot]"
