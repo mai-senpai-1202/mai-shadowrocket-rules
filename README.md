@@ -101,7 +101,7 @@ YouTube服务、Spotify服务、Telegram服务、X服务、Facebook服务、谷�
 
 成品链接：
 
-https://raw.githubusercontent.com/mai-senpai-1202/mai-shadowrocket-rules/main/mai_clash.yaml
+https://raw.githubusercontent.com/mai-senpai-1202/mai-shadowrocket-rules/release/mai_clash.yaml
 
 使用方法：
 
