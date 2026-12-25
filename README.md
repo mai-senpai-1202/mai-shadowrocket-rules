@@ -1,10 +1,28 @@
 # mai-shadowrocket-rules
 
-国内直连、国外代理的 Shadowrocket 分流配置。每天北京时间 07:30 自动构建并发布新版（GitHub 定时任务可能延迟）；手机端开启配置自动更新后，每天早上自动拉取。
+![Daily build](https://github.com/mai-senpai-1202/mai-shadowrocket-rules/actions/workflows/release.yml/badge.svg)
+![License](https://img.shields.io/badge/license-MIT-blue.svg)
 
-成品配置（导入小火箭用这个链接）：
+国内直连、国外代理的 Shadowrocket（小火箭）分流配置，每天自动更新，不用手动维护。
 
-https://raw.githubusercontent.com/mai-senpai-1202/mai-shadowrocket-rules/release/mai_rules.conf
+## 快速开始
+
+1. 复制成品配置链接：
+   https://raw.githubusercontent.com/mai-senpai-1202/mai-shadowrocket-rules/release/mai_rules.conf
+2. 在小火箭里添加配置时粘贴这个链接，下载后启用。
+3. 在小火箭设置里开启配置自动更新，之后每天早上自动拉新版。
+4. 节点订阅还是你自己的，照常手动更新，和本配置互不影响。
+
+## 特点
+
+- 国内直连、国外代理，没收录的按 IP 国家判断，兜底走代理
+- 每个服务一个分组（AI、YouTube、Netflix、X 等），默认值省心，也能自己改选地区组或单独节点
+- 亚洲优先自动测速，只放普通一倍、低倍率和经济节点，不烧高倍率流量
+- 银行与支付类 App 强制直连排最前面，避免被风控
+- 去广告默认开启，误杀时一键关掉排查
+- 配置不写 DNS，用订阅自带的，避免互相覆盖
+- 每天北京时间 07:30 自动构建发布（GitHub 定时任务可能延迟），构建失败手机继续用上一版
+- 公开仓库只含通用规则，不含订阅、节点和账号信息，发布前自动检查
 
 ## 分流大方向
 
@@ -33,13 +51,13 @@ YouTube服务、Spotify服务、Telegram服务、X服务、Facebook服务、谷�
 
 ## 地区组与亚洲优先
 
-- 香港、台湾、日本、新加坡、韩国、美国六个地区组：自动测速，包含该地区节点，包括高倍率节点；测试、专线和订阅信息条目不进。
+- 香港、台湾、日本、新加坡、韩国、美国、悉尼七个地区组：自动测速，包含该地区节点，包括高倍率节点；测试节点和订阅信息条目不进。
 - 亚洲优先：自动测速，只放日本、新加坡、韩国的普通一倍、低倍率和经济节点，两倍及以上的高倍率节点不进，避免测速选中高倍率烧流量。
 - 地区组靠节点名里的地区词匹配（日本、新加坡、美国等通用词）。换订阅后节点名不带地区词时，地区组会是空的，需要补充通用匹配词。
 
 ## 单独选节点
 
-点开某个服务分组，最后有「全部节点」，点进去是订阅的全部单独节点（订阅信息条目和专线节点已排除）。
+点开某个服务分组，最后有「全部节点」，点进去是订阅的全部单独节点（订阅信息条目和测试节点已排除）。
 
 注意两点：
 
@@ -83,3 +101,21 @@ YouTube服务、Spotify服务、Telegram服务、X服务、Facebook服务、谷�
 - [SynlenceLab/SynlenceRule](https://github.com/SynlenceLab/SynlenceRule)：各服务分类清单
 - [blackmatrix7/ios_rule_script](https://github.com/blackmatrix7/ios_rule_script)：广告拦截清单
 - [Johnshall/Shadowrocket-ADBlock-Rules-Forever](https://github.com/Johnshall/Shadowrocket-ADBlock-Rules-Forever)：每日构建发布的思路参考
+
+## 常见问题
+
+**更新后我的分组选择会被冲掉吗？**
+一般不会。服务分组本身不带节点筛选，默认值和手动选择在每天更新后都能保留；只有新增或改名的分组以新版默认值为准。「全部节点」里面选的节点更新后可能回到第一个，介意的话优先选地区组。
+
+**某个 App 打不开怎么办？**
+先把「广告拦截」切到 DIRECT 试试，很多是广告清单误杀。还不行再看这个 App 所在分组选的节点是否正常。
+
+**换订阅还能用吗？**
+能，前提是新订阅节点名带日本、新加坡、美国等地区词。节点名是纯编号时地区组会是空的，这时需要补充通用匹配词，欢迎提 Issue。
+
+**为什么配置里不写 DNS？**
+订阅通常自带 DNS（包括私有 DNS），配置再写一份可能互相覆盖。只保留苹果/iCloud 走系统 DNS、直连解析失败改走代理两处稳妥设置。
+
+## 参与
+
+发现某个网站分流不对、某个 App 被误杀，欢迎提 Issue，写清域名或 App 名即可，不要贴订阅链接和节点信息。
