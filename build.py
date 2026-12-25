@@ -282,19 +282,202 @@ def check(text):
             problems.append("FINAL must be the last rule")
     return list(dict.fromkeys(problems))
 
+# ---- FlClash / Clash (mihomo) companion config ----
+# Same groups, defaults and logic as the Shadowrocket config.
+# Mihomo filter regexes use RE2: no lookbehind, so region words use
+# word boundaries and the high-multiplier pattern guards decimals
+# (0.3x economic nodes must stay in the Asia group).
+CLASH_OUT = "mai_clash.yaml"
+_BC = "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash"
+CLASH_BANKS = ("ICBC", "CCB", "ABC", "BOC", "CMB", "BOCOM", "PSBC",
+               "CEB", "UnionPay")
+CLASH_SERVICES = [
+    # (group, providers, default) default is listed first: a Clash
+    # select group defaults to its first entry.
+    ("AI服务", ("OpenAI", "Claude", "Gemini", "Copilot"), "PROXY"),
+    ("Netflix服务", ("Netflix",), "PROXY"),
+    ("Disney+服务", ("Disney",), "PROXY"),
+    ("Max服务", ("HBO",), "PROXY"),
+    ("TikTok服务", ("TikTok",), "PROXY"),
+    ("PayPal服务", ("PayPal",), "PROXY"),
+    ("Amazon服务", ("Amazon",), "PROXY"),
+    ("YouTube服务", ("YouTube",), "亚洲优先"),
+    ("Spotify服务", ("Spotify",), "亚洲优先"),
+    ("Telegram服务", ("Telegram",), "亚洲优先"),
+    ("X服务", ("Twitter",), "亚洲优先"),
+    ("Facebook服务", ("Facebook",), "亚洲优先"),
+    ("谷歌", ("Google",), "亚洲优先"),
+    ("苹果", ("Apple",), "DIRECT"),
+    ("微软", ("Microsoft",), "DIRECT"),
+    ("B站", ("BiliBili",), "DIRECT"),
+    ("游戏", ("Game", "Steam", "Epic", "Nintendo", "Sony",
+              "PlayStation", "Xbox"), "DIRECT"),
+]
+CLASH_REGIONS = [
+    ("香港节点", r"🇭🇰|\bHK\b|[Hh]ong ?[Kk]ong|香港|深港|沪港|京港"),
+    ("台湾节点", r"🇹🇼|\bTW\b|[Tt]aiwan|[Tt]aipei|台湾|台灣|台北|台中|新北|彰化"),
+    ("日本节点", r"🇯🇵|\bJP\b|[Jj]apan|[Tt]okyo|日本|东京|大阪|京日|苏日|沪日|上日|川日|深日|广日"),
+    ("新加坡节点", r"🇸🇬|\bSG\b|[Ss]ingapore|新加坡|狮城|沪新|京新|深新|杭新|广新"),
+    ("韩国节点", r"🇰🇷|\bKR\b|[Kk]orea|韩国|首尔|韓|春川"),
+    ("美国节点", r"🇺🇸|\bUS\b|USA|[Aa]merica|[Uu]nited [Ss]tates|美国|凤凰城|洛杉矶|西雅图|芝加哥|纽约|沪美"),
+    ("悉尼节点", r"🇦🇺|\bAU\b|[Ss]ydney|悉尼|澳洲|澳大利亚"),
+]
+CLASH_ASIA = "|".join(w for n, w in CLASH_REGIONS
+                      if n in ("日本节点", "新加坡节点", "韩国节点"))
+CLASH_INFO = r"剩余|到期|官网|订阅|流量|重置|节点已调整|请手动更新"
+CLASH_HIGH = (r"(^|[^0-9.])([2-9]|[1-9][0-9]+)(\.[0-9]+)?\s*[xX×倍]"
+              r"|[xX×]\s*([2-9]|[1-9][0-9]+)([^0-9.]|$)")
+CLASH_ORDER = ["PROXY", "香港节点", "台湾节点", "日本节点",
+               "新加坡节点", "韩国节点", "美国节点", "悉尼节点",
+               "亚洲优先", "全部节点"]
+
+
+def _yaml_list(items, indent):
+    return "\n".join(f"{indent}- {x}" for x in items)
+
+
+def build_clash():
+    providers = list(CLASH_BANKS) + ["Advertising", "China", "Lan"]
+    for _, names, _ in CLASH_SERVICES:
+        providers += [n for n in names if n not in providers]
+    lines = []
+    stamp = datetime.now(timezone(timedelta(hours=8))).strftime(
+        "%Y-%m-%d %H:%M:%S")
+    lines.append(f"# mai_clash.yaml built {stamp} Asia/Shanghai")
+    lines.append("# FlClash / Clash (mihomo) 版：与小火箭版同分组同默认值。")
+    lines.append("# 使用方法：把下面 proxy-providers 里 subscription 的 url")
+    lines.append("# 换成你自己的订阅链接（只改你手机上那份，不要提交到任何仓库），")
+    lines.append("# 再导入 FlClash。规则清单每天由客户端自动更新。")
+    lines.append("mixed-port: 7890")
+    lines.append("allow-lan: false")
+    lines.append("mode: rule")
+    lines.append("log-level: info")
+    lines.append("ipv6: true")
+    lines.append("unified-delay: true")
+    lines.append("tcp-concurrent: true")
+    lines.append("")
+    lines.append("proxy-providers:")
+    lines.append("  subscription:")
+    lines.append("    type: http")
+    lines.append('    url: "在此粘贴你的订阅链接"')
+    lines.append("    interval: 86400")
+    lines.append("    path: ./providers/subscription.yaml")
+    lines.append("    health-check:")
+    lines.append("      enable: true")
+    lines.append("      url: http://www.gstatic.com/generate_204")
+    lines.append("      interval: 600")
+    lines.append("")
+    lines.append("proxy-groups:")
+    # PROXY: every real node, info entries excluded.
+    lines.append("  - name: PROXY")
+    lines.append("    type: select")
+    lines.append("    use: [subscription]")
+    lines.append(f"    exclude-filter: '{CLASH_INFO}'")
+    for name, _, default in CLASH_SERVICES:
+        order = [default] + [x for x in CLASH_ORDER if x != default]
+        if default == "DIRECT":
+            order = ["DIRECT"] + CLASH_ORDER
+        lines.append(f"  - name: {name}")
+        lines.append("    type: select")
+        lines.append("    proxies:")
+        lines.append(_yaml_list(order, "      "))
+    lines.append("  - name: 全部节点")
+    lines.append("    type: select")
+    lines.append("    use: [subscription]")
+    lines.append(f"    exclude-filter: '{CLASH_INFO}|测试'")
+    lines.append("  - name: 广告拦截")
+    lines.append("    type: select")
+    lines.append("    proxies: [REJECT, DIRECT]")
+    lines.append("  - name: 亚洲优先")
+    lines.append("    type: url-test")
+    lines.append("    use: [subscription]")
+    lines.append(f"    filter: '{CLASH_ASIA}'")
+    lines.append(f"    exclude-filter: '{CLASH_HIGH}|测试|专线|{CLASH_INFO}'")
+    lines.append("    url: http://www.gstatic.com/generate_204")
+    lines.append("    interval: 600")
+    lines.append("    tolerance: 100")
+    for name, words in CLASH_REGIONS:
+        exclude = f"测试|{CLASH_INFO}" if name == "悉尼节点" \
+            else f"测试|专线|{CLASH_INFO}"
+        lines.append(f"  - name: {name}")
+        lines.append("    type: url-test")
+        lines.append("    use: [subscription]")
+        lines.append(f"    filter: '{words}'")
+        lines.append(f"    exclude-filter: '{exclude}'")
+        lines.append("    url: http://www.gstatic.com/generate_204")
+        lines.append("    interval: 600")
+        lines.append("    tolerance: 100")
+    lines.append("")
+    lines.append("rule-providers:")
+    for name in providers:
+        lines.append(f"  {name}:")
+        lines.append("    type: http")
+        lines.append("    behavior: classical")
+        lines.append("    format: yaml")
+        lines.append(f"    url: {_BC}/{name}/{name}.yaml")
+        lines.append("    interval: 86400")
+        lines.append(f"    path: ./ruleset/{name}.yaml")
+    lines.append("")
+    lines.append("rules:")
+    # Bank/payment direct first, then ads, same as Shadowrocket.
+    for name in CLASH_BANKS:
+        lines.append(f"  - RULE-SET,{name},DIRECT")
+    for domain in ("alipay.com", "spdb.com.cn", "citicbank.com",
+                   "cmbc.com.cn", "pingan.com", "hxb.com.cn",
+                   "cgbchina.com.cn", "cib.com.cn",
+                   "bankofbeijing.com.cn", "bosc.cn", "mybank.cn",
+                   "webank.com"):
+        lines.append(f"  - DOMAIN-SUFFIX,{domain},DIRECT")
+    lines.append("  - RULE-SET,Advertising,广告拦截")
+    for group, names, _ in CLASH_SERVICES:
+        for name in names:
+            lines.append(f"  - RULE-SET,{name},{group}")
+    lines.append("  - RULE-SET,Lan,DIRECT")
+    lines.append("  - RULE-SET,China,DIRECT")
+    lines.append("  - GEOIP,CN,DIRECT")
+    lines.append("  - MATCH,PROXY")
+    return "\n".join(lines) + "\n"
+
+
+def check_clash(text):
+    problems = []
+    if re.search(r"[\w.+-]+@[\w-]+\.[\w.]+", text):
+        problems.append("clash: email address found")
+    for anchor in ("proxy-groups:", "rule-providers:", "rules:",
+                   "亚洲优先", "全部节点", "广告拦截",
+                   "MATCH,PROXY", "在此粘贴你的订阅链接"):
+        if anchor not in text:
+            problems.append(f"clash: missing anchor: {anchor}")
+    rule_lines = [l.strip()[2:] for l in text.splitlines()
+                  if l.strip().startswith("- RULE-SET")
+                  or l.strip().startswith("- MATCH")
+                  or l.strip().startswith("- DOMAIN")
+                  or l.strip().startswith("- GEOIP")]
+    if rule_lines and not rule_lines[-1].startswith("MATCH,"):
+        problems.append("clash: MATCH must be the last rule")
+    bank = [f"RULE-SET,{n},DIRECT" for n in CLASH_BANKS]
+    if rule_lines[:len(bank)] != bank:
+        problems.append("clash: bank direct rules must be first")
+    return problems
+
+
 
 def main():
     with urllib.request.urlopen(UPSTREAM, timeout=30) as resp:
         upstream = resp.read().decode("utf-8")
     out = build(upstream)
-    problems = check(out)
+    clash = build_clash()
+    problems = check(out) + check_clash(clash)
     if problems:
         print("BUILD FAILED:", *problems, sep="\n", file=sys.stderr)
         sys.exit(1)
     with open(OUT, "w", encoding="utf-8") as fh:
         fh.write(out)
+    with open(CLASH_OUT, "w", encoding="utf-8") as fh:
+        fh.write(clash)
     rules = out.count("RULE-SET,")
     print(f"OK {OUT}: {len(out.splitlines())} lines, {rules} rule sets")
+    print(f"OK {CLASH_OUT}: {len(clash.splitlines())} lines")
 
 
 if __name__ == "__main__":

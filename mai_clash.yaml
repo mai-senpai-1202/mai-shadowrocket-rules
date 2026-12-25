@@ -1,0 +1,647 @@
+# mai_clash.yaml built 2026-12-25 21:47:21 Asia/Shanghai
+# FlClash / Clash (mihomo) 版：与小火箭版同分组同默认值。
+# 使用方法：把下面 proxy-providers 里 subscription 的 url
+# 换成你自己的订阅链接（只改你手机上那份，不要提交到任何仓库），
+# 再导入 FlClash。规则清单每天由客户端自动更新。
+mixed-port: 7890
+allow-lan: false
+mode: rule
+log-level: info
+ipv6: true
+unified-delay: true
+tcp-concurrent: true
+
+proxy-providers:
+  subscription:
+    type: http
+    url: "在此粘贴你的订阅链接"
+    interval: 86400
+    path: ./providers/subscription.yaml
+    health-check:
+      enable: true
+      url: http://www.gstatic.com/generate_204
+      interval: 600
+
+proxy-groups:
+  - name: PROXY
+    type: select
+    use: [subscription]
+    exclude-filter: '剩余|到期|官网|订阅|流量|重置|节点已调整|请手动更新'
+  - name: AI服务
+    type: select
+    proxies:
+      - PROXY
+      - 香港节点
+      - 台湾节点
+      - 日本节点
+      - 新加坡节点
+      - 韩国节点
+      - 美国节点
+      - 悉尼节点
+      - 亚洲优先
+      - 全部节点
+  - name: Netflix服务
+    type: select
+    proxies:
+      - PROXY
+      - 香港节点
+      - 台湾节点
+      - 日本节点
+      - 新加坡节点
+      - 韩国节点
+      - 美国节点
+      - 悉尼节点
+      - 亚洲优先
+      - 全部节点
+  - name: Disney+服务
+    type: select
+    proxies:
+      - PROXY
+      - 香港节点
+      - 台湾节点
+      - 日本节点
+      - 新加坡节点
+      - 韩国节点
+      - 美国节点
+      - 悉尼节点
+      - 亚洲优先
+      - 全部节点
+  - name: Max服务
+    type: select
+    proxies:
+      - PROXY
+      - 香港节点
+      - 台湾节点
+      - 日本节点
+      - 新加坡节点
+      - 韩国节点
+      - 美国节点
+      - 悉尼节点
+      - 亚洲优先
+      - 全部节点
+  - name: TikTok服务
+    type: select
+    proxies:
+      - PROXY
+      - 香港节点
+      - 台湾节点
+      - 日本节点
+      - 新加坡节点
+      - 韩国节点
+      - 美国节点
+      - 悉尼节点
+      - 亚洲优先
+      - 全部节点
+  - name: PayPal服务
+    type: select
+    proxies:
+      - PROXY
+      - 香港节点
+      - 台湾节点
+      - 日本节点
+      - 新加坡节点
+      - 韩国节点
+      - 美国节点
+      - 悉尼节点
+      - 亚洲优先
+      - 全部节点
+  - name: Amazon服务
+    type: select
+    proxies:
+      - PROXY
+      - 香港节点
+      - 台湾节点
+      - 日本节点
+      - 新加坡节点
+      - 韩国节点
+      - 美国节点
+      - 悉尼节点
+      - 亚洲优先
+      - 全部节点
+  - name: YouTube服务
+    type: select
+    proxies:
+      - 亚洲优先
+      - PROXY
+      - 香港节点
+      - 台湾节点
+      - 日本节点
+      - 新加坡节点
+      - 韩国节点
+      - 美国节点
+      - 悉尼节点
+      - 全部节点
+  - name: Spotify服务
+    type: select
+    proxies:
+      - 亚洲优先
+      - PROXY
+      - 香港节点
+      - 台湾节点
+      - 日本节点
+      - 新加坡节点
+      - 韩国节点
+      - 美国节点
+      - 悉尼节点
+      - 全部节点
+  - name: Telegram服务
+    type: select
+    proxies:
+      - 亚洲优先
+      - PROXY
+      - 香港节点
+      - 台湾节点
+      - 日本节点
+      - 新加坡节点
+      - 韩国节点
+      - 美国节点
+      - 悉尼节点
+      - 全部节点
+  - name: X服务
+    type: select
+    proxies:
+      - 亚洲优先
+      - PROXY
+      - 香港节点
+      - 台湾节点
+      - 日本节点
+      - 新加坡节点
+      - 韩国节点
+      - 美国节点
+      - 悉尼节点
+      - 全部节点
+  - name: Facebook服务
+    type: select
+    proxies:
+      - 亚洲优先
+      - PROXY
+      - 香港节点
+      - 台湾节点
+      - 日本节点
+      - 新加坡节点
+      - 韩国节点
+      - 美国节点
+      - 悉尼节点
+      - 全部节点
+  - name: 谷歌
+    type: select
+    proxies:
+      - 亚洲优先
+      - PROXY
+      - 香港节点
+      - 台湾节点
+      - 日本节点
+      - 新加坡节点
+      - 韩国节点
+      - 美国节点
+      - 悉尼节点
+      - 全部节点
+  - name: 苹果
+    type: select
+    proxies:
+      - DIRECT
+      - PROXY
+      - 香港节点
+      - 台湾节点
+      - 日本节点
+      - 新加坡节点
+      - 韩国节点
+      - 美国节点
+      - 悉尼节点
+      - 亚洲优先
+      - 全部节点
+  - name: 微软
+    type: select
+    proxies:
+      - DIRECT
+      - PROXY
+      - 香港节点
+      - 台湾节点
+      - 日本节点
+      - 新加坡节点
+      - 韩国节点
+      - 美国节点
+      - 悉尼节点
+      - 亚洲优先
+      - 全部节点
+  - name: B站
+    type: select
+    proxies:
+      - DIRECT
+      - PROXY
+      - 香港节点
+      - 台湾节点
+      - 日本节点
+      - 新加坡节点
+      - 韩国节点
+      - 美国节点
+      - 悉尼节点
+      - 亚洲优先
+      - 全部节点
+  - name: 游戏
+    type: select
+    proxies:
+      - DIRECT
+      - PROXY
+      - 香港节点
+      - 台湾节点
+      - 日本节点
+      - 新加坡节点
+      - 韩国节点
+      - 美国节点
+      - 悉尼节点
+      - 亚洲优先
+      - 全部节点
+  - name: 全部节点
+    type: select
+    use: [subscription]
+    exclude-filter: '剩余|到期|官网|订阅|流量|重置|节点已调整|请手动更新|测试'
+  - name: 广告拦截
+    type: select
+    proxies: [REJECT, DIRECT]
+  - name: 亚洲优先
+    type: url-test
+    use: [subscription]
+    filter: '🇯🇵|\bJP\b|[Jj]apan|[Tt]okyo|日本|东京|大阪|京日|苏日|沪日|上日|川日|深日|广日|🇸🇬|\bSG\b|[Ss]ingapore|新加坡|狮城|沪新|京新|深新|杭新|广新|🇰🇷|\bKR\b|[Kk]orea|韩国|首尔|韓|春川'
+    exclude-filter: '(^|[^0-9.])([2-9]|[1-9][0-9]+)(\.[0-9]+)?\s*[xX×倍]|[xX×]\s*([2-9]|[1-9][0-9]+)([^0-9.]|$)|测试|专线|剩余|到期|官网|订阅|流量|重置|节点已调整|请手动更新'
+    url: http://www.gstatic.com/generate_204
+    interval: 600
+    tolerance: 100
+  - name: 香港节点
+    type: url-test
+    use: [subscription]
+    filter: '🇭🇰|\bHK\b|[Hh]ong ?[Kk]ong|香港|深港|沪港|京港'
+    exclude-filter: '测试|专线|剩余|到期|官网|订阅|流量|重置|节点已调整|请手动更新'
+    url: http://www.gstatic.com/generate_204
+    interval: 600
+    tolerance: 100
+  - name: 台湾节点
+    type: url-test
+    use: [subscription]
+    filter: '🇹🇼|\bTW\b|[Tt]aiwan|[Tt]aipei|台湾|台灣|台北|台中|新北|彰化'
+    exclude-filter: '测试|专线|剩余|到期|官网|订阅|流量|重置|节点已调整|请手动更新'
+    url: http://www.gstatic.com/generate_204
+    interval: 600
+    tolerance: 100
+  - name: 日本节点
+    type: url-test
+    use: [subscription]
+    filter: '🇯🇵|\bJP\b|[Jj]apan|[Tt]okyo|日本|东京|大阪|京日|苏日|沪日|上日|川日|深日|广日'
+    exclude-filter: '测试|专线|剩余|到期|官网|订阅|流量|重置|节点已调整|请手动更新'
+    url: http://www.gstatic.com/generate_204
+    interval: 600
+    tolerance: 100
+  - name: 新加坡节点
+    type: url-test
+    use: [subscription]
+    filter: '🇸🇬|\bSG\b|[Ss]ingapore|新加坡|狮城|沪新|京新|深新|杭新|广新'
+    exclude-filter: '测试|专线|剩余|到期|官网|订阅|流量|重置|节点已调整|请手动更新'
+    url: http://www.gstatic.com/generate_204
+    interval: 600
+    tolerance: 100
+  - name: 韩国节点
+    type: url-test
+    use: [subscription]
+    filter: '🇰🇷|\bKR\b|[Kk]orea|韩国|首尔|韓|春川'
+    exclude-filter: '测试|专线|剩余|到期|官网|订阅|流量|重置|节点已调整|请手动更新'
+    url: http://www.gstatic.com/generate_204
+    interval: 600
+    tolerance: 100
+  - name: 美国节点
+    type: url-test
+    use: [subscription]
+    filter: '🇺🇸|\bUS\b|USA|[Aa]merica|[Uu]nited [Ss]tates|美国|凤凰城|洛杉矶|西雅图|芝加哥|纽约|沪美'
+    exclude-filter: '测试|专线|剩余|到期|官网|订阅|流量|重置|节点已调整|请手动更新'
+    url: http://www.gstatic.com/generate_204
+    interval: 600
+    tolerance: 100
+  - name: 悉尼节点
+    type: url-test
+    use: [subscription]
+    filter: '🇦🇺|\bAU\b|[Ss]ydney|悉尼|澳洲|澳大利亚'
+    exclude-filter: '测试|剩余|到期|官网|订阅|流量|重置|节点已调整|请手动更新'
+    url: http://www.gstatic.com/generate_204
+    interval: 600
+    tolerance: 100
+
+rule-providers:
+  ICBC:
+    type: http
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/ICBC/ICBC.yaml
+    interval: 86400
+    path: ./ruleset/ICBC.yaml
+  CCB:
+    type: http
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/CCB/CCB.yaml
+    interval: 86400
+    path: ./ruleset/CCB.yaml
+  ABC:
+    type: http
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/ABC/ABC.yaml
+    interval: 86400
+    path: ./ruleset/ABC.yaml
+  BOC:
+    type: http
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/BOC/BOC.yaml
+    interval: 86400
+    path: ./ruleset/BOC.yaml
+  CMB:
+    type: http
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/CMB/CMB.yaml
+    interval: 86400
+    path: ./ruleset/CMB.yaml
+  BOCOM:
+    type: http
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/BOCOM/BOCOM.yaml
+    interval: 86400
+    path: ./ruleset/BOCOM.yaml
+  PSBC:
+    type: http
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/PSBC/PSBC.yaml
+    interval: 86400
+    path: ./ruleset/PSBC.yaml
+  CEB:
+    type: http
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/CEB/CEB.yaml
+    interval: 86400
+    path: ./ruleset/CEB.yaml
+  UnionPay:
+    type: http
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/UnionPay/UnionPay.yaml
+    interval: 86400
+    path: ./ruleset/UnionPay.yaml
+  Advertising:
+    type: http
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Advertising/Advertising.yaml
+    interval: 86400
+    path: ./ruleset/Advertising.yaml
+  China:
+    type: http
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/China/China.yaml
+    interval: 86400
+    path: ./ruleset/China.yaml
+  Lan:
+    type: http
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Lan/Lan.yaml
+    interval: 86400
+    path: ./ruleset/Lan.yaml
+  OpenAI:
+    type: http
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/OpenAI/OpenAI.yaml
+    interval: 86400
+    path: ./ruleset/OpenAI.yaml
+  Claude:
+    type: http
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Claude/Claude.yaml
+    interval: 86400
+    path: ./ruleset/Claude.yaml
+  Gemini:
+    type: http
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Gemini/Gemini.yaml
+    interval: 86400
+    path: ./ruleset/Gemini.yaml
+  Copilot:
+    type: http
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Copilot/Copilot.yaml
+    interval: 86400
+    path: ./ruleset/Copilot.yaml
+  Netflix:
+    type: http
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Netflix/Netflix.yaml
+    interval: 86400
+    path: ./ruleset/Netflix.yaml
+  Disney:
+    type: http
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Disney/Disney.yaml
+    interval: 86400
+    path: ./ruleset/Disney.yaml
+  HBO:
+    type: http
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/HBO/HBO.yaml
+    interval: 86400
+    path: ./ruleset/HBO.yaml
+  TikTok:
+    type: http
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/TikTok/TikTok.yaml
+    interval: 86400
+    path: ./ruleset/TikTok.yaml
+  PayPal:
+    type: http
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/PayPal/PayPal.yaml
+    interval: 86400
+    path: ./ruleset/PayPal.yaml
+  Amazon:
+    type: http
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Amazon/Amazon.yaml
+    interval: 86400
+    path: ./ruleset/Amazon.yaml
+  YouTube:
+    type: http
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/YouTube/YouTube.yaml
+    interval: 86400
+    path: ./ruleset/YouTube.yaml
+  Spotify:
+    type: http
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Spotify/Spotify.yaml
+    interval: 86400
+    path: ./ruleset/Spotify.yaml
+  Telegram:
+    type: http
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Telegram/Telegram.yaml
+    interval: 86400
+    path: ./ruleset/Telegram.yaml
+  Twitter:
+    type: http
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Twitter/Twitter.yaml
+    interval: 86400
+    path: ./ruleset/Twitter.yaml
+  Facebook:
+    type: http
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Facebook/Facebook.yaml
+    interval: 86400
+    path: ./ruleset/Facebook.yaml
+  Google:
+    type: http
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Google/Google.yaml
+    interval: 86400
+    path: ./ruleset/Google.yaml
+  Apple:
+    type: http
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Apple/Apple.yaml
+    interval: 86400
+    path: ./ruleset/Apple.yaml
+  Microsoft:
+    type: http
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Microsoft/Microsoft.yaml
+    interval: 86400
+    path: ./ruleset/Microsoft.yaml
+  BiliBili:
+    type: http
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/BiliBili/BiliBili.yaml
+    interval: 86400
+    path: ./ruleset/BiliBili.yaml
+  Game:
+    type: http
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Game/Game.yaml
+    interval: 86400
+    path: ./ruleset/Game.yaml
+  Steam:
+    type: http
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Steam/Steam.yaml
+    interval: 86400
+    path: ./ruleset/Steam.yaml
+  Epic:
+    type: http
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Epic/Epic.yaml
+    interval: 86400
+    path: ./ruleset/Epic.yaml
+  Nintendo:
+    type: http
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Nintendo/Nintendo.yaml
+    interval: 86400
+    path: ./ruleset/Nintendo.yaml
+  Sony:
+    type: http
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Sony/Sony.yaml
+    interval: 86400
+    path: ./ruleset/Sony.yaml
+  PlayStation:
+    type: http
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/PlayStation/PlayStation.yaml
+    interval: 86400
+    path: ./ruleset/PlayStation.yaml
+  Xbox:
+    type: http
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Xbox/Xbox.yaml
+    interval: 86400
+    path: ./ruleset/Xbox.yaml
+
+rules:
+  - RULE-SET,ICBC,DIRECT
+  - RULE-SET,CCB,DIRECT
+  - RULE-SET,ABC,DIRECT
+  - RULE-SET,BOC,DIRECT
+  - RULE-SET,CMB,DIRECT
+  - RULE-SET,BOCOM,DIRECT
+  - RULE-SET,PSBC,DIRECT
+  - RULE-SET,CEB,DIRECT
+  - RULE-SET,UnionPay,DIRECT
+  - DOMAIN-SUFFIX,alipay.com,DIRECT
+  - DOMAIN-SUFFIX,spdb.com.cn,DIRECT
+  - DOMAIN-SUFFIX,citicbank.com,DIRECT
+  - DOMAIN-SUFFIX,cmbc.com.cn,DIRECT
+  - DOMAIN-SUFFIX,pingan.com,DIRECT
+  - DOMAIN-SUFFIX,hxb.com.cn,DIRECT
+  - DOMAIN-SUFFIX,cgbchina.com.cn,DIRECT
+  - DOMAIN-SUFFIX,cib.com.cn,DIRECT
+  - DOMAIN-SUFFIX,bankofbeijing.com.cn,DIRECT
+  - DOMAIN-SUFFIX,bosc.cn,DIRECT
+  - DOMAIN-SUFFIX,mybank.cn,DIRECT
+  - DOMAIN-SUFFIX,webank.com,DIRECT
+  - RULE-SET,Advertising,广告拦截
+  - RULE-SET,OpenAI,AI服务
+  - RULE-SET,Claude,AI服务
+  - RULE-SET,Gemini,AI服务
+  - RULE-SET,Copilot,AI服务
+  - RULE-SET,Netflix,Netflix服务
+  - RULE-SET,Disney,Disney+服务
+  - RULE-SET,HBO,Max服务
+  - RULE-SET,TikTok,TikTok服务
+  - RULE-SET,PayPal,PayPal服务
+  - RULE-SET,Amazon,Amazon服务
+  - RULE-SET,YouTube,YouTube服务
+  - RULE-SET,Spotify,Spotify服务
+  - RULE-SET,Telegram,Telegram服务
+  - RULE-SET,Twitter,X服务
+  - RULE-SET,Facebook,Facebook服务
+  - RULE-SET,Google,谷歌
+  - RULE-SET,Apple,苹果
+  - RULE-SET,Microsoft,微软
+  - RULE-SET,BiliBili,B站
+  - RULE-SET,Game,游戏
+  - RULE-SET,Steam,游戏
+  - RULE-SET,Epic,游戏
+  - RULE-SET,Nintendo,游戏
+  - RULE-SET,Sony,游戏
+  - RULE-SET,PlayStation,游戏
+  - RULE-SET,Xbox,游戏
+  - RULE-SET,Lan,DIRECT
+  - RULE-SET,China,DIRECT
+  - GEOIP,CN,DIRECT
+  - MATCH,PROXY

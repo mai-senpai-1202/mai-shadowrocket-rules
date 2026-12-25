@@ -89,9 +89,27 @@ YouTube服务、Spotify服务、Telegram服务、X服务、Facebook服务、谷�
 
 ## 文件说明
 
-- build.py：构建脚本。拉取上游懒人规则，移除主 DNS 设置，替换为定制分组，插入银行直连与去广告规则，改写规则引用到定制分组名，做发布前检查，生成 mai_rules.conf。
+- build.py：构建脚本。拉取上游懒人规则，移除主 DNS 设置，替换为定制分组，插入银行直连与去广告规则，改写规则引用到定制分组名，做发布前检查，生成 mai_rules.conf 与 mai_clash.yaml。
 - .github/workflows/release.yml：每天定时构建并发布到 release 分支。
-- release 分支的 mai_rules.conf：成品配置，导入链接见本文开头。
+- release 分支的 mai_rules.conf：小火箭成品配置，导入链接见本文开头。
+- mai_clash.yaml：FlClash / Clash 成品配置，见下面一节。
+- CHANGELOG.md：更新日志。
+
+## FlClash / Clash 版（安卓等）
+
+与小火箭版同分组、同默认值、同逻辑：银行直连最前、去广告、国内直连国外代理、亚洲优先不含两倍以上高倍率、地区组含高倍率。
+
+成品链接：
+
+https://raw.githubusercontent.com/mai-senpai-1202/mai-shadowrocket-rules/main/mai_clash.yaml
+
+使用方法：
+
+1. 下载 mai_clash.yaml，用文本编辑器打开。
+2. 把 `proxy-providers` 里 `subscription` 的 `url` 换成你自己的订阅链接。只改你自己设备上那份，不要把改好的文件提交到任何公开仓库。
+3. 在 FlClash 里导入这个文件并启用。分组默认值与小火箭版一致，规则清单每天由客户端自动更新，订阅每天自动刷新。
+
+说明：Clash 版不写 DNS 设置，用客户端与订阅的默认解析；节点靠名字里的通用地区词分组，换订阅时节点名需带地区词。
 
 ## 致谢
 
