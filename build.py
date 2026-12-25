@@ -19,7 +19,7 @@ UPDATE_URL = "https://raw.githubusercontent.com/mai-senpai-1202/mai-shadowrocket
 OUT = "mai_rules.conf"
 
 # Exclude subscription info entries and dedicated-line nodes from service groups.
-NODE_FILTER = r"^((?!(剩余|到期|官网|订阅|流量|重置|节点已调整|请手动更新|专线|测试)).)*$"
+NODE_FILTER = r"^((?!(剩余|到期|官网|订阅|流量|重置|节点已调整|请手动更新|测试)).)*$"
 # High multiplier markers (2x and above) stay out of auto-test groups.
 HIGH = r"((?<![\d.])[2-9](\.\d+)?\s*[xX×倍](?![A-Za-z])|(?<![\d.])[1-9]\d+(\.\d+)?\s*[xX×倍](?![A-Za-z])|[xX×]\s*([2-9](\.\d+)?|[1-9]\d+(\.\d+)?)(?![\d.A-Za-z]))"
 AUTO_EXCLUDE = rf"({HIGH}|测试|专线|剩余|到期|官网|订阅|流量|重置|节点已调整|请手动更新)"
