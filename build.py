@@ -87,7 +87,7 @@ def proxy_group_section():
     for name in SERVICES_DIRECT:
         lines.append(f"{name} = select,DIRECT,{GROUP_ORDER},全部节点,policy-select-name=DIRECT")
     lines.append(f"全部节点 = select,policy-regex-filter={NODE_FILTER}")
-    lines.append("广告拦截 = select,REJECT,DIRECT,policy-select-name=REJECT")
+    lines.append("广告拦截 = select,DIRECT,REJECT,policy-select-name=DIRECT")
     # Fallback wrapper: Asia first, PROXY if the Asia group is
     # empty or unreachable. Nested groups in a fallback group
     # are not officially recommended, so this needs an on-device
@@ -387,7 +387,7 @@ def build_clash():
     lines.append(f"    exclude-filter: '{CLASH_INFO}|测试'")
     lines.append("  - name: 广告拦截")
     lines.append("    type: select")
-    lines.append("    proxies: [REJECT, DIRECT]")
+    lines.append("    proxies: [DIRECT, REJECT]")
     lines.append("  - name: 亚洲优先")
     lines.append("    type: url-test")
     lines.append("    use: [subscription]")
