@@ -348,6 +348,8 @@ def build_clash():
     lines.append("# 使用方法：把下面 proxy-providers 里 subscription 的 url")
     lines.append("# 换成你自己的订阅链接（只改你手机上那份，不要提交到任何仓库），")
     lines.append("# 再导入 FlClash。规则清单每天由客户端自动更新。")
+    lines.append("# 成品以 release 分支链接为准；仓库根目录")
+    lines.append("# mai_clash.template.yaml 只是模板，不要直接导入。")
     lines.append("mixed-port: 7890")
     lines.append("allow-lan: false")
     lines.append("mode: rule")

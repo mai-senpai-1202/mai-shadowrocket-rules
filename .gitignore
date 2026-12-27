@@ -1,0 +1,3 @@
+# Build outputs; published to the release branch, not committed to main.
+mai_rules.conf
+mai_clash.yaml
