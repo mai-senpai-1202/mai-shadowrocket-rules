@@ -30,4 +30,7 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add .
           git commit -q -m "Nightly build $(TZ=Asia/Shanghai date '+%Y-%m-%d %H:%M:%S')"
-          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" release
+          TAG="build-$(TZ=Asia/Shanghai date '+%Y-%m-%d')"
+          git tag -f "$TAG"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" release "refs/tags/$TAG"
+
