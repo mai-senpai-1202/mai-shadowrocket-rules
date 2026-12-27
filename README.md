@@ -5,6 +5,10 @@
 
 国内直连、国外代理的 Shadowrocket（小火箭）分流配置，每天自动更新，不用手动维护。
 
+- 国内直连、国外代理，没收录的按 IP 国家判断，兜底走代理
+- 银行与支付强制直连排最前面，防风控
+- 每天北京时间 07:30 构建发布，手机开自动更新即可
+
 ## 目录
 
 - [快速开始](#快速开始)
@@ -25,6 +29,8 @@
 - [参与](#参与)
 
 ## 快速开始
+
+安卓 / FlClash / Clash 用户看这里：[FlClash / Clash 版](#flclash--clash-版安卓等)，不要导入小火箭版链接。
 
 1. 复制成品配置链接：
    https://raw.githubusercontent.com/mai-senpai-1202/mai-shadowrocket-rules/release/mai_rules.conf
@@ -59,16 +65,12 @@
 
 每个服务一个分组，点开后依次是 PROXY、各地区组（含悉尼节点）、亚洲优先、全部节点，可以自己改选。
 
-默认跟 PROXY 的（PROXY 指小火箭首页当前选中的节点，首页换节点它们跟着换）：
-AI服务、Netflix服务、Disney+服务、Max服务、TikTok服务、PayPal服务、Amazon服务
-
-默认走亚洲优先的（自动测速选最快的亚洲节点）：
-YouTube服务、Spotify服务、Telegram服务、X服务、Facebook服务、谷歌
-
-默认直连的：
-苹果、微软、B站、游戏
-
-广告拦截默认 DIRECT（关闭，不拦）。想拦广告时，把「广告拦截」切到 REJECT；某个 App 打不开、怀疑误杀时，切回 DIRECT 排查。
+| 分组 | 默认走 | 说明 |
+|---|---|---|
+| AI、Netflix、Disney+、Max、TikTok、PayPal、Amazon | PROXY | PROXY 是小火箭首页当前选中的节点，首页换节点它们跟着换 |
+| YouTube、Spotify、Telegram、X、Facebook、谷歌 | 亚洲优先 | 自动测速选最快的亚洲节点 |
+| 苹果、微软、B站、游戏 | DIRECT（直连） | 国内或直连更稳的服务 |
+| 广告拦截 | DIRECT（关闭） | 想拦广告时切到 REJECT；App 打不开怀疑误杀时切回 DIRECT 排查 |
 
 ## 地区组与亚洲优先
 
@@ -153,6 +155,13 @@ https://raw.githubusercontent.com/mai-senpai-1202/mai-shadowrocket-rules/release
 - [Johnshall/Shadowrocket-ADBlock-Rules-Forever](https://github.com/Johnshall/Shadowrocket-ADBlock-Rules-Forever)：每日构建发布的思路参考
 
 ## 常见问题
+
+**导入失败 / 分组为空怎么办？按顺序排查五步：**
+1. 链接完整：确认复制的是成品链接全文，没多空格、没被截断，导入后能下载到配置。
+2. 节点地区词：确认订阅节点名带日本、新加坡、美国等地区词；纯编号节点会让地区组为空。
+3. 广告切 DIRECT：先把「广告拦截」切回 DIRECT，排除广告清单误杀。
+4. 分组被冲：更新后选择被冲时，重新选地区组；「全部节点」更新后可能回到第一个，优先选地区组。
+5. 提 Issue：还不行就提 Issue，写清域名或 App 名和现象，不要贴订阅链接和节点信息。
 
 **更新后我的分组选择会被冲掉吗？**
 一般不会。服务分组本身不带节点筛选，默认值和手动选择在每天更新后都能保留；只有新增或改名的分组以新版默认值为准。「全部节点」里面选的节点更新后可能回到第一个，介意的话优先选地区组。
